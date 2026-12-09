@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Phase 1 Quote Comparison (redesign)</title>
+<style>
+:root{
+  --bg:#edf0f2;--panel:#fff;--panel2:#f6f8f9;--ink:#0e1a23;--mute:#51606b;--line:#d8dee3;--line2:#bcc6ce;
+  --t:#0a6a66;--o:#3f4fb8;--d:#9a5700;
+  --tbg:#d9f0ee;--obg:#e2e5fa;--dbg:#f8e6cf;
+  --good:#0a6a66;--bad:#b3261e;--focus:#1a56db;
+  --c1:#2c4256;--c2:#8795a1;--c3:#4f8a5b;--c4:#3a8cc0;--c5:#c9922c;--c6:#e0cf8f;
+  --r:10px;--sh:0 1px 0 #0e1a2310,0 8px 24px -12px #0e1a2338;
+  --display:Bahnschrift,"DIN Alternate","Avenir Next Condensed","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0c1319;--panel:#141d25;--panel2:#18242d;--ink:#e9eff3;--mute:#9aa9b4;--line:#263540;--line2:#3a4b58;
+  --t:#5fd0c8;--o:#a3adff;--d:#f0b05a;--tbg:#12322f;--obg:#1f2547;--dbg:#3a2a12;
+  --good:#5fd0c8;--bad:#f2867f;--focus:#8fb4ff;--sh:none;
+  --c1:#6f8da6;--c2:#566673;--c3:#6fb07b;--c4:#5aa8dc;--c5:#dba94a;--c6:#9d8f55}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.5 var(--body);background:var(--bg);color:var(--ink);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px}
+
+/* Masthead + navigation */
+.mast{position:relative;overflow:hidden;background:#091219;color:#e9eff3;padding:30px 0 28px;--t:#5fd0c8;--o:#a3adff;--d:#f0b05a;border-bottom:1px solid #ffffff14}
+.mast::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:36px 36px;-webkit-mask-image:linear-gradient(100deg,transparent 5%,#000 70%);mask-image:linear-gradient(100deg,transparent 5%,#000 70%)}
+.mast .wrap{position:relative;display:grid;gap:26px 48px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center}
+@media(max-width:860px){.mast .wrap{grid-template-columns:1fr}}
+.brand{display:flex;gap:7px;align-items:center;font:600 .92rem var(--display);color:#b5c2cc;margin-bottom:14px}
+.brand .glyph{width:10px;height:10px}
+.brand span.sp{width:8px}
+.mast h1{font:700 clamp(2.1rem,5.4vw,3.7rem)/1 var(--display);letter-spacing:-.02em;margin:0 0 14px}
+.mast p{margin:0 0 8px;max-width:48ch;color:#b5c2cc;font-size:.98rem}
+.mast p.fine{font-size:.82rem;color:#8a9aa6}
+.spread{display:grid;gap:10px;background:#0f1c26cc;border:1px solid #ffffff1a;border-radius:14px;padding:18px 18px 12px;backdrop-filter:blur(6px)}
+.srw{display:grid;grid-template-columns:84px 1fr;gap:2px 12px;align-items:center}
+.srw .lab{display:flex;gap:7px;align-items:center;font:600 .88rem var(--display)}
+.ax{position:relative;height:28px}
+.ax::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#ffffff22}
+.ax .rng{position:absolute;top:50%;height:10px;margin-top:-5px;border-radius:5px;background:var(--vc);opacity:.4}
+.ax .dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--vc);box-shadow:0 0 0 3px #0f1c26}
+.ax .ring{background:#0f1c26;border:3px solid var(--vc);box-shadow:none}
+.srw .vals{grid-column:2;font-size:.8rem;color:#b5c2cc}
+.srw .vals b{color:#fff;font-weight:700}
+.ticks{position:relative;height:18px;margin-left:96px;font-size:.72rem;color:#8a9aa6}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.spread .key{font-size:.76rem;color:#8a9aa6;margin:0;max-width:none}
+@media(max-width:480px){.srw{grid-template-columns:62px 1fr}.ticks{margin-left:74px}}
+body.nohero .spread,body.nohero .mast .fine{display:none}
+body.nohero .mast .wrap{grid-template-columns:1fr}
+body.nohero .mast{padding:22px 0 20px}
+body.nohero .mast h1{font-size:clamp(1.5rem,3.5vw,2.1rem)}
+nav{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;gap:4px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line)}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:600 .9rem var(--body);padding:11px 6px;border-radius:8px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+@media(min-width:760px){
+  body{padding-bottom:40px}
+  nav{position:sticky;top:0;bottom:auto;padding:0;background:var(--panel);justify-content:center}
+  nav .in{display:flex;gap:4px;max-width:1120px;width:100%;padding:8px 18px}
+  nav button{flex:none;padding:9px 22px}
+}
+nav .in{display:flex;gap:4px;width:100%}
+
+h2{font:700 1.2rem/1.2 var(--display);letter-spacing:.005em;margin:34px 0 4px}
+.lede{color:var(--mute);font-size:.9rem;margin:0 0 12px;max-width:70ch}
+.mute{color:var(--mute);font-size:.86rem}
+.panel{display:none;padding-top:6px}.panel.on{display:block}
+
+/* Vendor identity: color plus a shape glyph so color is never the only cue */
+.v-t{--vc:var(--t);--vbg:var(--tbg)}.v-o{--vc:var(--o);--vbg:var(--obg)}.v-d{--vc:var(--d);--vbg:var(--dbg)}
+.glyph{display:inline-block;width:11px;height:11px;background:var(--vc);flex:none}
+.v-t .glyph{border-radius:50%}.v-o .glyph{transform:rotate(45deg) scale(.85)}.v-d .glyph{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.tag{font:600 .7rem var(--body);padding:2px 8px;border-radius:99px;border:1px solid var(--line2);color:var(--mute)}
+.tag.act{background:var(--vbg);border-color:transparent;color:var(--vc)}
+.tag.low{background:var(--ink);color:var(--bg);border-color:transparent}
+
+/* Verdict cards */
+.verdict{display:grid;gap:12px;grid-template-columns:repeat(3,1fr);margin-top:22px}
+@media(max-width:860px){.verdict{grid-template-columns:1fr}}
+.vcard{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--vc);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh)}
+.vcard .nm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:700}
+.vcard .big{font:700 clamp(2rem,5vw,2.6rem)/1.05 var(--display);margin:10px 0 2px;color:var(--vc)}
+.vcard .gap{font-weight:600;font-size:.9rem;margin-bottom:8px}
+.vcard p{margin:0;color:var(--mute);font-size:.86rem}
+
+/* Stack chart */
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 16px;padding:0;list-style:none;font-size:.82rem}
+.legend li{display:flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:2px;display:block}
+.srow{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;align-items:center;margin:12px 0}
+.srow .lab{display:flex;gap:8px;align-items:center;font-weight:600;font-size:.92rem}
+.track{display:flex;height:34px;border-radius:5px;overflow:hidden;background:var(--panel2)}
+.track b{display:block;height:100%;border-right:2px solid var(--panel);min-width:0}
+.track b:last-child{border-right:0}
+.srow .tot{grid-column:2;font-size:.85rem;color:var(--mute)}
+.srow .tot strong{color:var(--ink)}
+@media(max-width:560px){.srow{grid-template-columns:1fr}.srow .tot{grid-column:1}}
+
+/* Tables */
+.tw{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow-x:auto;box-shadow:var(--sh)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.9rem}
+caption{text-align:left;padding:0;height:0;overflow:hidden;position:absolute;clip-path:inset(50%)}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;font-variant-numeric:tabular-nums}
+thead th{font-weight:700;border-bottom:2px solid var(--ink);position:sticky;top:0;background:var(--panel)}
+thead th span{display:inline-flex;gap:6px;align-items:center;color:var(--vc)}
+th[scope=row],th:first-child{text-align:left;font-weight:500;position:sticky;left:0;background:var(--panel)}
+td.vt,thead th.vt{background:color-mix(in srgb,var(--tbg) 45%,transparent)}
+tr.total th,tr.total td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+.none{color:var(--bad);font-weight:600}
+ [data-tip]{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+ #tip{position:fixed;z-index:50;max-width:min(360px,calc(100vw - 24px));padding:10px 12px;background:var(--ink);color:var(--panel);border-radius:8px;font-size:.85rem;line-height:1.45;text-align:left;box-shadow:0 6px 24px rgba(0,0,0,.28);pointer-events:none}
+ #tip[hidden]{display:none}
+ #tip b{display:block;margin-bottom:3px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line2);border-radius:var(--r);padding:14px 18px;font-size:.9rem;max-width:80ch}
+.note ul{margin:0;padding-left:1.1em}.note li{margin:.35em 0}
+.two{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+
+/* Calculator */
+.vsel{margin:22px 0 4px;max-width:640px}
+.vsel button{display:flex;gap:8px;align-items:center;justify-content:center}
+.vsel button .glyph{background:var(--vc)}
+.vsel button.on .glyph{background:var(--bg)}
+.calc{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) 360px;align-items:start}
+@media(max-width:980px){.calc{grid-template-columns:1fr}}
+.results{position:sticky;top:64px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh)}
+@media(max-width:980px){.results{position:static;order:-1}}
+.results h2{margin:0 0 10px}
+.rrow{padding:10px 0;border-bottom:1px solid var(--line)}.rrow:last-of-type{border:0}
+.rrow.sel{background:linear-gradient(90deg,var(--vbg),transparent);margin:0 -10px;padding:10px;border-radius:8px}
+.rrow .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rrow .nm{display:flex;gap:8px;align-items:center;font-weight:700;flex-wrap:wrap}
+.rrow .val{font:700 1.5rem/1.1 var(--display);color:var(--vc)}
+.rrow .dl{font-size:.82rem;font-weight:600}.up{color:var(--bad)}.down{color:var(--good)}
+.rbar{height:8px;border-radius:99px;background:var(--panel2);margin-top:8px;overflow:hidden}
+.rbar i{display:block;height:100%;background:var(--vc);transition:width .25s}
+.group{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px 18px 8px;margin:0 0 14px;box-shadow:var(--sh)}
+.group>h3{font:700 1rem var(--display);margin:14px 0 2px}
+.ctl{padding:12px 0;border-bottom:1px solid var(--line)}.ctl:last-child{border:0}
+.ctl label,.ctl .lbl{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:.93rem}
+.ctl output{font:700 .95rem var(--display);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 9px;white-space:nowrap}
+.why{font-size:.8rem;color:var(--mute);margin-top:4px}
+input[type=range]{width:100%;accent-color:var(--vc,var(--ink));margin:10px 0 2px;height:28px}
+input[type=number],input[type=text],select{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:9px 10px;width:100%;min-height:44px}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--ink);flex:none}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;margin:12px 0 4px;overflow-x:auto}
+.seg button{flex:1;border:0;background:none;color:var(--ink);font:600 .86rem var(--body);padding:10px 12px;border-radius:7px;white-space:nowrap;cursor:pointer;min-height:44px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.btn{border:1px solid var(--line2);background:var(--panel);color:var(--ink);font:600 .9rem var(--body);padding:11px 16px;border-radius:8px;cursor:pointer;min-height:44px;margin-top:12px}
+.btn:hover{background:var(--panel2)}
+.line{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--vc);border-radius:var(--r);padding:14px 16px;margin:0 0 10px;box-shadow:var(--sh)}
+.lh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.lh b{display:block}
+.lc{font:700 1.2rem var(--display);white-space:nowrap;color:var(--vc)}
+.dq{font-size:.8rem;font-weight:600;margin-top:2px}
+.lf{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;margin-top:6px}
+.lf label{font-size:.76rem;color:var(--mute);display:block}
+.lf input[type=number]{width:118px}
+.lf .x{padding-bottom:12px;color:var(--mute)}
+.lf .btn{margin:0;padding:9px 12px;min-height:44px}
+.vhead{margin:22px 0 10px}
+.vhead h2{margin:0 0 2px}
+.mini{display:none}
+@media(max-width:980px){
+  .mini{position:fixed;z-index:19;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:7px 12px;gap:6px;font-size:.78rem}
+  body.oncalc .mini{display:flex}
+  .mini div{flex:1;text-align:center;line-height:1.25}.mini b{display:block;font:700 .95rem var(--display)}
+  body.oncalc{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+}
+
+/* Questions */
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:.78rem;padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line)}
+.qhead{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;box-shadow:var(--sh)}
+.qlist{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:6px 18px 10px;margin-top:12px;box-shadow:var(--sh)}
+.qlist h3{font:700 1rem var(--display);margin:16px 0 2px;display:flex;gap:8px;align-items:center}
+.q{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.q:last-child{border:0}.q.done .qt{text-decoration:line-through;color:var(--mute)}
+.q input[type=text]{margin-top:8px;font-size:.9rem}
+.qt{max-width:70ch}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap">
+  <div>
+    <div class="brand" aria-hidden="true"><i class="glyph" style="background:var(--t);border-radius:50%"></i><i class="glyph" style="background:var(--o);transform:rotate(45deg) scale(.85)"></i><i class="glyph" style="background:var(--d);clip-path:polygon(50% 0,100% 100%,0 100%)"></i><span class="sp"></span>Phase 1 backyard</div>
+    <h1 id="hl"></h1>
+    <p id="hlSub"></p>
+    <p class="fine">Draft 2026-12-07. Trinity and Outdoor Xscapes (revised) are real Phase 1 quotes; all three are real Phase 1 quotes (Dust Born #226, Dec 8).</p>
+  </div>
+  <div class="spread" id="spread" role="img"></div>
+</div></header>
+
+<nav aria-label="Sections"><div class="in" role="tablist">
+  <button role="tab" id="tab-compare" aria-controls="compare" aria-selected="true" data-t="compare">Compare</button>
+  <button role="tab" id="tab-calc" aria-controls="calc" aria-selected="false" data-t="calc" tabindex="-1">Calculator</button>
+  <button role="tab" id="tab-ques" aria-controls="ques" aria-selected="false" data-t="ques" tabindex="-1">Questions</button>
+</div></nav>
+
+<main class="wrap">
+<section id="compare" class="panel on" role="tabpanel" aria-labelledby="tab-compare">
+  <div class="verdict" aria-label="Totals as quoted, with tax">
+    <article class="vcard v-t"><div class="nm"><span class="glyph" aria-hidden="true"></span>Trinity Designs <span class="tag act">actual</span><span class="tag low">lowest</span></div><div class="big num">$27,915.90</div><div class="gap">Baseline</div><p>$25,658.00 + 8.8% tax. East tree removal and water not priced.</p></article>
+    <article class="vcard v-o"><div class="nm"><span class="glyph" aria-hidden="true"></span>Outdoor Xscapes <span class="tag act">actual</span></div><div class="big num">$28,440.29</div><div class="gap up num">+$524.39 vs Trinity</div><p>Revised Phase 1 quote: $26,990.29 + $1,450 fees, tax included. No garden; lighting is 4 pathlights only. Electrical is prep for the future BBQ and pergola. Permits extra; prices valid 14 days.</p></article>
+    <article class="vcard v-d"><div class="nm"><span class="glyph" aria-hidden="true"></span>Dust Born <span class="tag act">actual</span></div><div class="big num">$39,189.76</div><div class="gap up num">+$11,273.86 vs Trinity</div><p>Quote #226: $36,020.00 stated, 8.8% tax assumed (the quote shows no tax line). Includes 40 ft garden border, 12 plants and 17 lights (5 recessed). 50% deposit $18,010. Valid 30 days; contract attached.</p></article>
+  </div>
+
+  <h2>Where the money goes</h2>
+  <p class="lede">Subtotals before tax, split by category. Exact figures are in the table below.</p>
+  <div class="chart" role="group" aria-label="Stacked bars of pre-tax subtotal by category for each contractor; the table below lists the same values" id="stack"></div>
+
+  <div class="note" style="margin-top:14px"><b>Gap-adjusted</b> <span class="mute">(missing garden added at Trinity's price, with tax)</span>
+    <div class="mute" style="margin-top:6px">Trinity $27,915.90 &middot; ODX $29,415.14 &middot; Dust Born $39,189.76. Only the garden is added, and only to ODX; Dust Born quotes its own garden border and plants. Try your own numbers in the Calculator tab.</div></div>
+
+  <h2>By category (before tax)</h2>
+  <div class="tw"><table>
+  <caption>Pre-tax cost by category and contractor</caption>
+  <thead><tr><th scope="col"><span class="sr">Category</span></th><th scope="col" class="v-t"><span><i class="glyph"></i>Trinity</span></th><th scope="col" class="v-o"><span><i class="glyph"></i>ODX</span></th><th scope="col" class="v-d"><span><i class="glyph"></i>DB</span></th></tr></thead>
+  <tbody>
+  <tr><th scope="row">Demo / prep / weeds</th><td>1,215.00</td><td>450.00</td><td>1,100.00</td></tr>
+  <tr><th scope="row">Pea / decorative gravel</th><td>2 t, inside garden line</td><td>1,488.60 (9 t granite)</td><td>950.00 (4 t pea)</td></tr>
+  <tr><th scope="row">Base / grading</th><td>840.00</td><td>included</td><td>included</td></tr>
+  <tr><th scope="row">Travertine / turf</th><td>16,050.00</td><td>18,918.54</td><td>21,620.00</td></tr>
+  <tr><th scope="row">Garden + border</th><td>896.00 (incl. 2 t pea gravel)</td><td class="none">none</td><td>2,300.00 (border 950 + 12 plants 1,350)</td></tr>
+  <tr><th scope="row">Irrigation</th><td>2,327.00</td><td>1,850.00</td><td>1,200.00</td></tr>
+  <tr><th scope="row">Electrical prep</th><td>2,680.00</td><td>3,488.78</td><td>4,900.00</td></tr>
+  <tr><th scope="row">Lighting</th><td>1,650.00</td><td>794.37</td><td>3,950.00</td></tr>
+  <tr class="total"><th scope="row">Subtotal</th><td>25,658.00</td><td>26,990.29</td><td>36,020.00</td></tr>
+  </tbody></table></div>
+
+  <h2>Same area, each contractor's own rate</h2>
+  <p class="lede">579.5 sq ft solid field + 360 sq ft diamond area (307 stone, 53 turf), no overage. Quotes bundle labor and materials; no material-only prices.</p>
+  <div class="tw"><table>
+  <caption>Same-area pricing by contractor</caption>
+  <thead><tr><th scope="col"><span class="sr">Item</span></th><th scope="col"><span style="color:var(--t)">Trinity</span></th><th scope="col"><span style="color:var(--o)">ODX</span></th><th scope="col"><span style="color:var(--d)">DB</span></th></tr></thead>
+  <tbody>
+  <tr><th scope="row">Solid rate / sq ft</th><td>14.00</td><td>18.27</td><td>20.00</td></tr>
+  <tr><th scope="row">Diamond rate / sq ft</th><td>19.00</td><td>26.40 stone, 7.72 turf</td><td>30.06</td></tr>
+  <tr><th scope="row">Solid field</th><td>8,113.00</td><td>10,587.47</td><td>11,590.00</td></tr>
+  <tr><th scope="row">Diamond area</th><td>6,840.00</td><td>8,512.43</td><td>10,820.00</td></tr>
+  <tr><th scope="row">Base</th><td>840.00</td><td>included</td><td>included</td></tr>
+  <tr class="total"><th scope="row">Total</th><td>15,793.00</td><td>19,099.90</td><td>22,410.00</td></tr>
+  <tr><th scope="row">Phase 1 subtotal</th><td>24,561.00</td><td>27,171.65</td><td>36,810.00</td></tr>
+  </tbody></table></div>
+
+  <h2>Quantities quoted</h2>
+  <div class="tw"><table>
+  <caption>Quantities quoted by contractor</caption>
+  <thead><tr><th scope="col"><span class="sr">Item</span></th><th scope="col"><span style="color:var(--t)">Trinity</span></th><th scope="col"><span style="color:var(--o)">ODX</span></th><th scope="col"><span style="color:var(--d)">DB</span></th></tr></thead>
+  <tbody>
+  <tr><th scope="row">Stone sq ft</th><td>609 solid + 396 diamond (with overage)</td><td>316 + 225 + 240 pads</td><td>270 + 270 + 360 grid; 40 LF border</td></tr>
+  <tr><th scope="row">Turf</th><td>53 sq ft joints</td><td>300 sq ft</td><td>in grid</td></tr>
+  <tr><th scope="row">Gravel</th><td>9 t reused; 2 t pea (garden)</td><td>9 t granite</td><td>4 t pea</td></tr>
+  <tr><th scope="row">Electrical run</th><td>134 ft</td><td>150 ft</td><td>140 ft</td></tr>
+  <tr><th scope="row">Irrigation</th><td>313 ft poly, 2 valves</td><td>drip, existing controller</td><td>100 ft poly</td></tr>
+  </tbody></table></div>
+
+  <div class="two">
+  <div><h2>Trinity garden line split (estimate)</h2>
+  <div class="note"><div class="mute">The $896 bundles 26.5 ft of border, sleeves, digging and ~2 t pea gravel. At Trinity's $14/sq ft and a 12 in border, the border is about $371 and the remaining $525 covers gravel, sleeves and digging ($262.50 per ton of gravel at most, close to Dust Born's $237.50). A full 53 ft border could add about $371 before tax (about $404 with tax).</div></div></div>
+  <div><h2>HOA (Verde Trails)</h2>
+  <div class="note"><ul>
+    <li>Landscape changes visible from neighbors or common areas need DRC approval. Review takes 30 days; silence counts as denial.</li>
+    <li>Walled rear-yard landscaping typically needs no review; structures over 7 ft tall do.</li>
+    <li>Pergolas: approval, 10 ft maximum roof height, lighting approved separately (Phase 2).</li>
+  </ul></div></div></div>
+</section>
+
+<section id="calc" class="panel" role="tabpanel" aria-labelledby="tab-calc" hidden>
+ <div class="seg vsel" id="vSeg" role="group" aria-label="Choose a vendor to edit">
+  <button data-v="T" class="v-t"><i class="glyph" aria-hidden="true"></i>Trinity</button>
+  <button data-v="O" class="v-o"><i class="glyph" aria-hidden="true"></i>Outdoor Xscapes</button>
+  <button data-v="D" class="v-d"><i class="glyph" aria-hidden="true"></i>Dust Born</button>
+  <button data-v="ALL">Side by side</button>
+ </div>
+ <div class="calc">
+  <div>
+  <div class="vhead"><h2 id="vTitle"></h2><p class="lede" id="vLede"></p></div>
+  <div id="vLines"></div>
+
+  <div class="group" data-vs="T">
+    <h3>Trinity scope adjustments</h3>
+    <div class="ctl"><label for="k_tree">East tree removal <output id="o_tree"></output></label><input id="k_tree" type="range" data-k="tree" min="0" max="2500" step="50"><div class="why">ODX and DB already include it; Trinity's Phase 1 does not list it.</div></div>
+    <div class="ctl"><label><span>Extend border to full garden</span><input type="checkbox" data-k="borderExt"></label>
+      <label style="margin-top:8px">Border width <select data-k="borderW" style="width:auto"><option value="6">6 in</option><option value="12">12 in</option></select></label></div>
+  </div>
+  <div class="group" data-vs="O">
+    <h3>Outdoor Xscapes fees and scope</h3>
+    <div class="ctl"><label><span>Fees ($600 haul and disposal, $850 delivery and fuel)</span><input type="checkbox" data-k="odxFees"></label></div>
+    <div class="ctl"><label><span>Add missing garden at Trinity's price</span><input type="checkbox" data-k="proxy"></label></div>
+  </div>
+  <div class="group" data-vs="D">
+    <h3>Dust Born price basis</h3>
+    <div class="ctl"><label><span>Price excludes tax</span><input type="checkbox" data-k="dTaxExcl"></label></div>
+  </div>
+  <div class="group" data-vs="T O D ALL">
+    <h3>Shared assumptions</h3>
+    <div class="ctl"><label for="k_water">Water stub for sink, all quotes <output id="o_water"></output></label><input id="k_water" type="range" data-k="water" min="0" max="3000" step="50"><div class="why">No one has priced it for Phase 1.</div></div>
+    <div class="ctl"><label for="k_tax">Sales tax rate <output id="o_tax"></output></label><input id="k_tax" type="range" data-k="tax" min="0" max="12" step="0.1"></div>
+    <div class="ctl"><label for="k_weedCost">Your weed clearing and spraying cost <output id="o_weedCost"></output></label><input id="k_weedCost" type="range" data-k="weedCost" min="0" max="2500" step="50"><div class="why">Trinity requires you to do this before start, so it is always added to Trinity.</div></div>
+    <div class="ctl"><label><span>Also do weeds myself for ODX and DB</span><input type="checkbox" data-k="weedAll"></label></div>
+    <div class="ctl"><label for="k_weedCredit">Credit expected from ODX and DB <output id="o_weedCredit"></output></label><input id="k_weedCredit" type="range" data-k="weedCredit" min="0" max="1500" step="50"></div>
+  </div>
+  </div>
+
+  <aside class="results" aria-label="Result">
+    <h2>Result</h2>
+    <div id="results" aria-live="polite"></div>
+    <button class="btn" id="reset">Reset to quoted values</button>
+    <p class="mute" style="margin-bottom:0">Dust Born tax treatment is unconfirmed. Tax is applied to adjustments except weed costs. Unit rates marked derived are the quoted line total divided by the quoted quantity.</p>
+  </aside>
+ </div>
+</section>
+
+<section id="ques" class="panel" role="tabpanel" aria-labelledby="tab-ques" hidden>
+  <h2 style="margin-top:22px">Pending questions</h2>
+  <div class="qhead">
+    <div class="chips" id="counts"></div>
+    <div class="seg" id="qSeg" role="group" aria-label="Filter by contractor"></div>
+    <label class="mute" style="display:flex;gap:10px;align-items:center;min-height:32px"><input type="checkbox" id="pendOnly"> Show pending only</label>
+  </div>
+  <div class="qlist" id="qList"></div>
+  <p class="mute">Answers are saved only in this browser.</p>
+</section>
+</main>
+
+<div class="mini" id="mini" aria-hidden="true"></div>
+
+<style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>
+<script>
+const $=s=>document.querySelector(s);
+const fmt=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const ceilS=x=>Math.ceil(x-1e-9);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* Tabs */
+const TABS=['compare','calc','ques'];
+function tab(t,focus){
+  document.querySelectorAll('.panel').forEach(p=>{const on=p.id===t;p.classList.toggle('on',on);p.hidden=!on});
+  document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;if(on&&focus)b.focus()});
+  document.body.classList.toggle('oncalc',t==='calc');document.body.classList.toggle('nohero',t!=='compare');
+  history.replaceState(null,'','#'+t);scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>{
+  b.onclick=()=>tab(b.dataset.t);
+  b.onkeydown=e=>{const i=TABS.indexOf(b.dataset.t);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();tab(TABS[(i+(e.key==='ArrowRight'?1:2))%3],true)}}});
+if(TABS.includes(location.hash.slice(1)))tab(location.hash.slice(1));
+else document.querySelectorAll('.panel:not(.on)').forEach(p=>p.hidden=true);
+
+/* Category stack chart: values copied from the category table */
+const CATS=[['Surfacing (travertine, turf, base, gravel)','--c1',[16050+840,18918.54+1488.60,21620+950]],
+ ['Demo and prep','--c2',[1215,450,1100]],['Garden','--c3',[896,0,2300]],['Irrigation','--c4',[2327,1850,1200]],
+ ['Electrical prep','--c5',[2680,3488.78,4900]],['Lighting','--c6',[1650,794.37,3950]]];
+const VEND=[['Trinity','v-t'],['ODX','v-o'],['DB','v-d']];
+(function(){
+  const sub=[0,1,2].map(i=>CATS.reduce((a,c)=>a+c[2][i],0)),max=Math.max(...sub);
+  let h='<ul class="legend">'+CATS.map(c=>`<li><i style="background:var(${c[1]})"></i>${c[0]}</li>`).join('')+'</ul>';
+  h+=VEND.map((v,i)=>`<div class="srow ${v[1]}"><div class="lab"><span class="glyph" aria-hidden="true"></span>${v[0]}</div><div class="track" style="width:${(sub[i]/max*100).toFixed(2)}%;min-width:40%">${CATS.map(c=>c[2][i]?`<b style="flex:${c[2][i]};background:var(${c[1]})" title="${c[0]}: ${fmt(c[2][i])}"></b>`:'').join('')}</div><div class="tot">Subtotal <strong class="num">${fmt(sub[i])}</strong></div></div>`).join('');
+  $('#stack').innerHTML=h+'<p class="mute" style="margin:8px 0 0">Bars are scaled to the highest subtotal. Trinity gravel is inside its garden line.</p>';
+})();
+
+/* Calculator: per-vendor material lines (quantity x unit rate). Defaults reproduce each quote's subtotal. */
+/*MODEL*/
+const L={
+ T:[
+  {id:'T_solid',cat:'stone',n:'Travertine, solid field',u:'sq ft',q:609,r:14,min:300,max:900,step:1,note:'Quoted with 5% overage'},
+  {id:'T_diam',cat:'stone',n:'Travertine, diamond area with turf joints',u:'sq ft',q:396,r:19,min:150,max:600,step:1,note:'Quoted with 10% overage'},
+  {id:'T_demo',cat:'demo',n:'Demo, prep and gravel removal',lump:1215},
+  {id:'T_base',cat:'base',n:'Base and grading',lump:840},
+  {id:'T_garden',cat:'garden',n:'Garden, border and 2 t pea gravel',lump:896},
+  {id:'T_irr',cat:'irr',n:'Irrigation',u:'ft of poly',q:313,r:2327/313,min:100,max:600,step:1,note:'Rate is derived and includes 2 valves',derived:1},
+  {id:'T_elec',cat:'elec',n:'Electrical prep',u:'ft of run',q:134,r:20,min:50,max:300,step:1},
+  {id:'T_light',cat:'light',n:'Landscape lighting',u:'spots',q:12,r:137.5,min:0,max:30,step:1,note:'Rate is derived',derived:1}],
+ O:[
+  {id:'O_patio',cat:'stone',n:'Travertine, covered patio and extension',u:'sq ft',q:316,r:18.27,min:150,max:700,step:1},
+  {id:'O_bbq',cat:'stone',n:'Travertine, BBQ patio (stays empty in Phase 1)',u:'sq ft',q:225,r:18.27,min:0,max:500,step:1},
+  {id:'O_pads',cat:'stone',n:'Travertine step pads on mortar (39 pads)',u:'sq ft',q:240,r:26.395,min:0,max:500,step:1},
+  {id:'O_border',cat:'stone',n:'Travertine border on step pads',u:'LF',q:21,r:18.27,min:0,max:60,step:1},
+  {id:'O_turf',cat:'stone',n:'Turf',u:'sq ft',q:300,r:7.72,min:0,max:600,step:1},
+  {id:'O_demo',cat:'demo',n:'Demo: bushes, weeds and the newly planted tree',lump:450},
+  {id:'O_gravel',cat:'gravel',n:'Decomposed granite',u:'tons',q:9,r:1488.6/9,min:0,max:20,step:0.5,note:'Rate is derived',derived:1},
+  {id:'O_irr',cat:'irr',n:'Irrigation, drip',lump:1850},
+  {id:'O_elec',cat:'elec',n:'Electrical prep',u:'ft of run',q:150,r:3488.78/150,min:50,max:300,step:1,note:'Run to the future BBQ and pergola. Rate is derived',derived:1},
+  {id:'O_light',cat:'light',n:'Lighting: 4 pathlights, 106 ft wire, transformer',lump:794.37}],
+ D:[
+  {id:'D_patio',cat:'stone',n:'Travertine, patio overlay and extension',u:'sq ft',q:270,r:20,min:150,max:700,step:1},
+  {id:'D_pad',cat:'stone',n:'Travertine, entertainment pad (stays empty in Phase 1)',u:'sq ft',q:270,r:20,min:0,max:600,step:1},
+  {id:'D_grid',cat:'stone',n:'Turf grid with stepping pads',u:'sq ft',q:360,r:10820/360,min:150,max:600,step:1,note:'Rate is derived',derived:1},
+  {id:'D_demo',cat:'demo',n:'Demo, plants, tree, grading',lump:1100},
+  {id:'D_border',cat:'garden',n:'Garden border, travertine on mortar',u:'LF',q:40,r:23.75,min:0,max:80,step:1,note:'Rate is derived',derived:1},
+  {id:'D_plants',cat:'garden',n:'Low-maintenance plants, 5 gallon',u:'plants',q:12,r:112.5,min:0,max:30,step:1,note:'Rate is derived',derived:1},
+  {id:'D_gravel',cat:'gravel',n:'Pea gravel',u:'tons',q:4,r:237.5,min:0,max:12,step:0.5},
+  {id:'D_irr',cat:'irr',n:'Irrigation',u:'ft of poly',q:100,r:12,min:50,max:400,step:1},
+  {id:'D_elec',cat:'elec',n:'Electrical prep',u:'ft of run',q:140,r:35,min:50,max:300,step:1},
+  {id:'D_light',cat:'light',n:'Landscape lighting',u:'fixtures',q:17,r:3950/17,min:0,max:30,step:1,note:'12 bullet + 5 recessed lights; rate is derived',derived:1}]};
+const CATN={stone:'Travertine and turf',gravel:'Gravel',demo:'Demo and prep',base:'Base and grading',garden:'Garden',irr:'Irrigation',elec:'Electrical prep',light:'Lighting'};
+const DEF={tax:8.8,dTaxExcl:true,odxFees:true,proxy:false,tree:0,water:0,borderExt:false,borderW:12,weedCost:0,weedAll:false,weedCredit:0,vendor:'T',v:{},r:{}};
+const qty=(s,l)=>s.v[l.id]!==undefined?s.v[l.id]:(l.lump!==undefined?l.lump:l.q);
+const rate=(s,l)=>s.r[l.id]!==undefined?s.r[l.id]:l.r;
+const cost=(s,l)=>l.lump!==undefined?qty(s,l):qty(s,l)*rate(s,l);
+const sub=(s,k)=>L[k].reduce((a,l)=>a+cost(s,l),0);
+function calc(s){
+  const t1=1+s.tax/100;
+  const border=s.borderExt?26.5*(s.borderW/12)*(s.r.T_solid!==undefined?s.r.T_solid:14):0;
+  const T=(sub(s,'T')+s.tree+s.water+border)*t1+s.weedCost;
+  const weedOther=s.weedAll?(s.weedCost-s.weedCredit):0;
+  const O=sub(s,'O')+(s.odxFees?1450:0)+(s.water+(s.proxy?896:0))*t1+weedOther;
+  const D=sub(s,'D')*(s.dTaxExcl?t1:1)+s.water*t1+weedOther;
+  return [{k:'T',n:'Trinity Designs',s:'Trinity',c:'v-t',v:T,b:'actual'},{k:'O',n:'Outdoor Xscapes',s:'ODX',c:'v-o',v:O,b:'actual'},{k:'D',n:'Dust Born',s:'DB',c:'v-d',v:D,b:'actual'}];
+}
+/*END*/
+let S=Object.assign(JSON.parse(JSON.stringify(DEF)),store.get('calc2',{}));
+const VN={T:'Trinity Designs',O:'Outdoor Xscapes',D:'Dust Born'};
+const VCLS={T:'v-t',O:'v-o',D:'v-d'};
+const unitTxt=(l,v)=>v.toLocaleString('en-US',{maximumFractionDigits:2})+' '+l.u;
+
+function buildLines(){
+  const vk=S.vendor,box=$('#vLines');
+  box.className=VCLS[vk]||'';
+  if(vk==='ALL'){
+    $('#vTitle').textContent='All three, side by side';
+    $('#vLede').textContent='Pre-tax cost by material category using the quantities and rates set for each vendor. Choose a vendor above to change them.';
+    const cats=Object.keys(CATN),r=calc(S);
+    box.innerHTML='<div class="tw"><table><caption>Pre-tax cost by category for each vendor with current settings</caption><thead><tr><th scope="col"><span class="sr">Category</span></th>'+['T','O','D'].map(k=>`<th scope="col" class="${VCLS[k]}"><span><i class="glyph"></i>${r.find(x=>x.k===k).s}</span></th>`).join('')+'</tr></thead><tbody>'+
+      cats.map(c=>'<tr><th scope="row">'+CATN[c]+'</th>'+['T','O','D'].map(k=>{const ls=L[k].filter(l=>l.cat===c);return ls.length?`<td data-cat="${k}:${c}" tabindex="0"></td>`:'<td class="none">none</td>'}).join('')+'</tr>').join('')+
+      '<tr class="total"><th scope="row">Subtotal</th>'+['T','O','D'].map(k=>`<td data-sub="${k}"></td>`).join('')+'</tr></tbody></table></div>';
+    return;
+  }
+  $('#vTitle').textContent=VN[vk];
+  $('#vLede').textContent=({T:'Quote #115, Phase 1.',O:'Revised Phase 1 quote, December 7; prices include tax.',D:'Quote #226, Phase 1, December 8. No tax line; 8.8% assumed.'})[vk]+' Move a slider to price more or less of a material at this vendor\'s own rate.';
+  box.innerHTML=L[vk].map(l=>{
+    const head=`<div class="lh"><div><b>${l.n}</b><div class="why">${l.lump!==undefined?'Lump sum as quoted':'Quoted: '+unitTxt(l,l.q)+' at '+fmt(l.r)+' per '+l.u.replace(/^(ft) of /,'$1 ').replace(/s$/,'')+(l.derived?' (derived)':'')}</div>${l.note&&!l.derived?`<div class="why">${l.note}</div>`:(l.note?`<div class="why">${l.note}</div>`:'')}<div class="dq num" data-dq="${l.id}"></div></div><div class="lc num" data-lc="${l.id}"></div></div>`;
+    if(l.lump!==undefined)return `<div class="line">${head}<div class="lf"><label>Amount ($)<input type="number" step="1" min="0" data-line="${l.id}" data-f="v" value="${qty(S,l)}"></label><button class="btn" data-rs="${l.id}">Reset</button></div></div>`;
+    return `<div class="line">${head}<input type="range" aria-label="${l.n} quantity (${l.u})" data-line="${l.id}" data-f="s" min="${l.min}" max="${Math.max(l.max,qty(S,l))}" step="${l.step}" value="${qty(S,l)}"><div class="lf"><label>Quantity (${l.u})<input type="number" step="${l.step}" min="0" data-line="${l.id}" data-f="v" value="${qty(S,l)}"></label><span class="x" aria-hidden="true">&times;</span><label>Rate ($ per ${l.u.replace(/^(ft) of /,'$1 ').replace(/s$/,'')})<input type="number" step="0.01" min="0" data-line="${l.id}" data-f="r" value="${+rate(S,l).toFixed(4)}"></label><button class="btn" data-rs="${l.id}">Reset</button></div></div>`}).join('');
+  box.querySelectorAll('[data-line]').forEach(e=>e.addEventListener('input',()=>{
+    const id=e.dataset.line,l=L[vk].find(x=>x.id===id),f=e.dataset.f;let val=parseFloat(e.value);if(!isFinite(val)||val<0)val=0;
+    if(f==='r')S.r[id]=val;else{S.v[id]=val;box.querySelectorAll(`[data-line="${id}"][data-f="${f==='s'?'v':'s'}"]`).forEach(o=>{if(f==='s')o.value=val;else{if(val>+o.max)o.max=val;o.value=val}})}
+    refresh()}));
+  box.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{delete S.v[b.dataset.rs];delete S.r[b.dataset.rs];buildLines();refresh()});
+}
+function refresh(){
+  const r=calc(S),def=calc(Object.assign({},DEF,{v:{},r:{}})),T=r[0].v,min=Math.min(...r.map(x=>x.v)),max=Math.max(...r.map(x=>x.v));
+  document.querySelectorAll('#vSeg button').forEach(b=>{const on=b.dataset.v===S.vendor;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  document.querySelectorAll('[data-vs]').forEach(g=>g.hidden=!g.dataset.vs.split(' ').includes(S.vendor));
+  if(S.vendor!=='ALL')L[S.vendor].forEach(l=>{
+    const c=$(`[data-lc="${l.id}"]`);if(c)c.textContent=fmt(cost(S,l));
+    const d=$(`[data-dq="${l.id}"]`);if(d){let t='';
+      if(l.lump===undefined){const dq=qty(S,l)-l.q;if(dq)t=(dq>0?'+':'-')+unitTxt(l,Math.abs(dq))+' vs quote';}
+      const dc=cost(S,l)-(l.lump!==undefined?l.lump:l.q*l.r);if(Math.abs(dc)>=.005)t+=(t?', ':'')+(dc>0?'+':'-')+fmt(Math.abs(dc));
+      d.textContent=t;d.className='dq num '+(dc>0?'up':'down')}});
+  else{document.querySelectorAll('[data-cat]').forEach(td=>{const [k,c]=td.dataset.cat.split(':');td.textContent=fmt(L[k].filter(l=>l.cat===c).reduce((a,l)=>a+cost(S,l),0))});
+    document.querySelectorAll('[data-sub]').forEach(td=>td.textContent=fmt(sub(S,td.dataset.sub)))}
+  $('#results').innerHTML=r.map((x,i)=>{
+    const d=x.v-T,cls=d>0?'up':'down',dd=x.v-def[i].v;
+    const delta=x===r[0]?'Baseline':(d>0?'+':'-')+fmt(Math.abs(d))+' vs Trinity ('+(d/T*100).toFixed(1)+'%)';
+    const chg=Math.abs(dd)>=.005?`<div class="dl num mute">${dd>0?'+':'-'}${fmt(Math.abs(dd))} vs quoted total</div>`:'';
+    return `<div class="rrow ${x.c} ${x.k===S.vendor?'sel':''}"><div class="top"><div class="nm"><span class="glyph" aria-hidden="true"></span>${x.n} <span class="tag ${x.b==='est'?'':'act'}">${x.b==='est'?'estimate':'actual'}</span>${x.v===min?'<span class="tag low">lowest</span>':''}</div><div class="val num">${fmt(x.v)}</div></div><div class="dl num ${x===r[0]?'':cls}">${delta}</div>${chg}<div class="rbar"><i style="width:${(x.v/max*100).toFixed(1)}%"></i></div></div>`}).join('');
+  $('#mini').innerHTML=r.map(x=>`<div>${x.s}<b class="num">${fmt(x.v)}</b></div>`).join('');
+  [['tree',fmt],['water',fmt],['weedCost',fmt],['weedCredit',fmt],['tax',v=>v+'%']].forEach(([k,f])=>{const o=$('#o_'+k);if(o)o.textContent=f(S[k])});
+  document.querySelectorAll('[data-k]').forEach(e=>{if(e.type==='checkbox')e.checked=S[e.dataset.k];else if(document.activeElement!==e)e.value=S[e.dataset.k]});
+  store.set('calc2',S);
+}
+document.querySelectorAll('[data-k]').forEach(e=>{
+  const h=()=>{const k=e.dataset.k;S[k]=e.type==='checkbox'?e.checked:parseFloat(e.value)||0;refresh()};
+  e.addEventListener('input',h);e.addEventListener('change',h);
+});
+document.querySelectorAll('#vSeg button').forEach(b=>b.onclick=()=>{S.vendor=b.dataset.v;buildLines();refresh()});
+$('#reset').onclick=()=>{S=JSON.parse(JSON.stringify(DEF));S.vendor=document.querySelector('#vSeg .on')?.dataset.v||'T';buildLines();refresh()};
+
+/* Masthead: range of each vendor's total, as quoted and with missing items added at Trinity prices */
+(function(){
+  const as=calc(JSON.parse(JSON.stringify(DEF))),adj=calc(Object.assign(JSON.parse(JSON.stringify(DEF)),{proxy:true}));
+  const lo=26000,hi=40000,pos=v=>((v-lo)/(hi-lo)*100).toFixed(2)+'%';
+  const sorted=[...as].sort((a,b)=>a.v-b.v),first=sorted[0],oth=sorted.slice(1);
+  $('#hl').textContent=first.s+' is lowest at '+fmt(first.v);
+  $('#hlSub').textContent=oth.map(x=>x.n+' is '+fmt(x.v-first.v)+' higher').join(' and ')+', as quoted with tax. Adding the garden Outdoor Xscapes leaves out raises its total.';
+  let h=as.map((x,i)=>{const a=adj[i].v,gap=a-x.v>.005;
+    return `<div class="srw ${x.c}"><div class="lab"><span class="glyph" aria-hidden="true"></span>${x.s}</div><div class="ax">${gap?`<span class="rng" style="left:${pos(x.v)};width:calc(${pos(a)} - ${pos(x.v)})"></span><span class="dot ring" style="left:${pos(a)}"></span>`:''}<span class="dot" style="left:${pos(x.v)}"></span></div><div class="vals"><b class="num">${fmt(x.v)}</b>${gap?` quoted, <b class="num">${fmt(a)}</b> gap-adjusted`:' quoted, nothing to add'}</div></div>`}).join('');
+  h+='<div class="ticks" aria-hidden="true">'+[26,30,34,38].map(t=>`<span style="left:${pos(t*1000)}">$${t}k</span>`).join('')+'</div><p class="key">Dot: total as quoted. Ring: with the missing garden added at Trinity&rsquo;s price.</p>';
+  const el=$('#spread');el.innerHTML=h;
+  el.setAttribute('aria-label','Totals as quoted and gap-adjusted: '+as.map((x,i)=>`${x.n} ${fmt(x.v)} quoted, ${fmt(adj[i].v)} adjusted`).join('; '));
+})();
+buildLines();
+
+/* Questions */
+const Q=[
+ ['Trinity',[
+  ['Is removal of the east-side tree (future pergola spot) included in Phase 1? If not, what does it cost?','Not listed in Phase 1 line items; ODX and DB include it.'],
+  ['What would a water stub for the future kitchen sink cost in Phase 1 (location, depth, size)?','Avoids trenching finished travertine in Phase 2.'],
+  ['What is the border width, and what would a border around the whole 6.5 x 20 ft garden (about 53 ft) add?','Quoted about 26.5 ft; garden line bundles border and 2 t pea gravel.'],
+  ['What travertine color and finish are priced, and does any option change the price?','Color and finish are TBD on the quote.'],
+  ['Are permits or inspections needed for the electrical run, and what do they cost?','Quote excludes permits unless specified.'],
+  ['Can stub-outs for Phase 2 be placed so the empty pad does not need to be cut later?','Phase 2 pricing is not locked.']]],
+ ['Outdoor Xscapes',[
+  ['What will permits cost for the electrical run? Quote says ODX pulls them for an additional fee.','Permit costs are unknown until submitted to the city; not in the $28,440.29.'],
+  ['Does "the newly planted tree" mean the east tree, and is the removal priced in the $450?','Needed to match Trinity scope.'],
+  ['Can you price the garden border with pea gravel, and more than the 4 pathlights quoted?','Garden is not quoted; Trinity prices 12 spots at $1,650.'],
+  ['What do the $600 haul and disposal and $850 delivery and fuel fees cover?','Added on top of the $26,990.29 subtotal.'],
+  ['Does the 150 ft electrical run include only Phase 1 prep, or items for the BBQ and pergola?','Quote describes the run as for a future BBQ and pergola.'],
+  ['What would the 18 x 20 ft diamond pattern with turf joints cost?','Quote has step pads and 300 sq ft turf instead.'],
+  ['Can you confirm the late-payment term of 5% interest per day?','Also 3% card fee and non-refundable 50% deposit.'],
+  ['Prices are valid 14 days. Can you hold this price until the DRC decision?','Quote is dated December 7, 2026; start is February.'],
+  ['What is the water stub cost for a future sink?','Not priced.']]],
+ ['Dust Born',[
+  ['Is tax included in the $36,020 total?','No tax line on quote #226; 8.8% is assumed here (+$3,169.76).'],
+  ['Is the 140 ft run with a J box on the side wall everything needed for the pergola power later?','J box for a future tap-in is included.'],
+  ['Where do the 5 recessed lights go, and what would only the 12 bullet lights cost?','$3,950 is one lump for 17 fixtures; recessed lights may belong to the structures.'],
+  ['Does the 40 LF border cover the whole garden (about 53 ft perimeter), and is the 4 t pea gravel for the garden?','Border $950, gravel $950.'],
+  ['Does the 360 sq ft turf grid match the diamond design (stone pads with turf strips)?','Largest line at $10,820 ($30.06 per sq ft).'],
+  ['What is the water stub cost for a future sink?','Not priced.'],
+  ['Confirm the contract terms: 50/25/25 payments, 1.5% monthly late interest, 2-year workmanship and 16-year turf warranty, liability capped at contract value, arbitration, 3-day rescission.','Signing the quote approves the contract. The 50% deposit is $18,010.']]],
+ ['General',[
+  ['Verify each contractor\'s Arizona ROC license and insurance (B-001).','Check roc.az.gov.'],
+  ['Confirm city or county permit needs (B-002).','Before any contract.'],
+  ['Will the DRC need a submittal for the Phase 1 landscape work, and when should it be filed?','30-day review; silence is a denial; February start.'],
+  ['Who will clear and spray the weeds before February, and at what cost?','Trinity requires you to do it.']]]];
+const QC={'Trinity':'v-t','Outdoor Xscapes':'v-o','Dust Born':'v-d','General':''};
+let qs=store.get('q',{}),qf='All';
+function qid(c,i){return (c==='Outdoor Xscapes'?'ODX2':c)+'-'+i}
+function qRender(){
+  const names=['All',...Q.map(x=>x[0])];
+  $('#qSeg').innerHTML=names.map(n=>`<button data-n="${n}" aria-pressed="${n===qf}" class="${n===qf?'on':''}">${n}</button>`).join('');
+  $('#qSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{qf=b.dataset.n;qRender()});
+  $('#counts').innerHTML=Q.map(([c,l])=>{const p=l.filter((_,i)=>!(qs[qid(c,i)]||{}).d).length;return `<span class="chip">${c}: ${p} pending</span>`}).join('');
+  const po=$('#pendOnly').checked;
+  $('#qList').innerHTML=Q.filter(([c])=>qf==='All'||c===qf).map(([c,l])=>{
+    const rows=l.map(([t,w],i)=>{const s=qs[qid(c,i)]||{};if(po&&s.d)return '';
+      return `<div class="q ${s.d?'done':''}"><input type="checkbox" data-id="${qid(c,i)}" aria-label="Mark answered: ${t.replace(/"/g,'&quot;')}" ${s.d?'checked':''}><div><div class="qt">${t}</div><div class="why">${w}</div><input type="text" data-note="${qid(c,i)}" aria-label="Answer or note" placeholder="Answer or note" value="${(s.a||'').replace(/"/g,'&quot;')}"></div></div>`}).join('');
+    return rows?`<h3 class="${QC[c]}">${QC[c]?'<span class="glyph" aria-hidden="true"></span>':''}${c}</h3>${rows}`:''}).join('')||'<p class="mute">Nothing pending.</p>';
+  document.querySelectorAll('#qList [data-id]').forEach(e=>e.onchange=()=>{qs[e.dataset.id]=Object.assign(qs[e.dataset.id]||{},{d:e.checked});store.set('q',qs);qRender()});
+  document.querySelectorAll('#qList [data-note]').forEach(e=>e.oninput=()=>{qs[e.dataset.note]=Object.assign(qs[e.dataset.note]||{},{a:e.value});store.set('q',qs)});
+}
+$('#pendOnly').onchange=qRender;
+/* Hover/focus/tap details for each category of work, taken from the quote text */
+const TIPS={
+ T:{demo:'Removes ~9 tons of existing gravel from the new travertine and garden areas and spreads it along the back wall and alleys. All labor and equipment. Weed removal and treatment is NOT included (homeowner does it before the start date). Existing tree is kept; east tree removal is not priced.',
+  gravel:'No separate line. About 2 t of new pea gravel is inside the Garden line ($896).',
+  base:'About 10 t of compactable crushed base (fines up to 1/4 in) under all new travertine off the existing slab: 3 ft patio extension, diamond area and solid area. Graded to drain away from the house. The covered patio overlay sits on a sand bed over the slab (no base).',
+  stone:'Solid field: 609 sq ft at $14 = $8,526 (579.5 sq ft + 5% overage): covered patio overlay 196, 3 ft extension 73.5, future kitchen area 310. Diamond area: 396 sq ft at $19 = $7,524 (360 sq ft + 10% overage): 3 x 3 ft diamonds at 45 degrees (~307 sq ft stone) with 3 in turf joints (~53 sq ft). 3-piece travertine supplied by Trinity, sand bed, edge restraint, joint sand. Color and finish TBD.',
+  garden:'West garden 6.5 x 20 ft (~130 sq ft), ready for your raised beds: ~26.5 ft travertine border flush with the surrounding stone, 3 in sleeves for irrigation, excavation and leveling, ~2 t of pea gravel recessed 2-3 in. Existing tree kept. Raised beds are yours to buy and install.',
+  irr:'Sched. 40 3/4 in PVC with emitters: 132 ft of poly feeding about 3/4 of the garden beds, 181 ft of poly for regular plants, 2 dedicated valves (vegetable garden; plants and tree), fittings, routing, labor and materials.',
+  elec:'New dedicated 120V circuit at $20/ft: breaker, ~134 ft buried conduit, 10 AWG copper wire upsized for Phase II, stub-up 1.5 ft above grade, 1 GFCI outlet with in-use cover. Can extend to the kitchen, bar and media wall. Permits and inspection not included.',
+  light:'12 LED spotlights on the ground along the border wall (uplighting), transformer with photocell/timer tied to the existing outlet near the AC unit, direct-burial cable, waterproof connections, aiming after install. Placement and style TBD.'},
+ O:{demo:'Removes bushes, weeds and the newly planted tree. Lump sum.',
+  gravel:'9 tons of 1 in charcoal-screened decomposed decorative granite (not pea gravel).',
+  base:'No separate line: stone is set on compacted base material included in the travertine lines.',
+  stone:'Tumbled 3-piece travertine (Monterrey L1), polymeric sand joints: 316 sq ft covered patio and extension $5,773.32; 225 sq ft BBQ patio $4,110.75 (empty in Phase 1); 240 sq ft step pads (39 pads, on mortar) $6,334.80; 21 LF border on step pads $383.67; 300 sq ft 60 oz Bermuda turf on decomposed base, 15-year warranty, $2,316.00. Other colors may cost extra.',
+  garden:'Not quoted.',
+  irr:'Automatic drip: drip line, filter, pressure regulator, main and lateral lines, 2 GPH emitters for new shrubs, tied to the existing controller. Extra spaghetti lines for your garden boxes.',
+  elec:'150 ft of 110V run in conduit from the main panel to the future BBQ/pergola area, plus 1 elevated GFCI receptacle. Permits are extra.',
+  light:'4 low-voltage LED pathlights ($214.75), 106 ft of 12-gauge wire ($240.62) and a 150 W transformer ($339.00).'},
+ D:{demo:'Relocates existing gravel to the side-yard perimeters, removes all plants and one tree, and sprays the whole yard with pre-emergent.',
+  gravel:'4 tons of Madison Gold pea gravel with even coverage.',
+  base:'No separate line: compacted ABC base is included in the travertine lines.',
+  stone:'Light Premium 12 x 24 in travertine. Patio overlay and extension, 270 sq ft $5,400. Entertainment pad 15 x 18 ft, 270 sq ft $5,400 (empty in Phase 1). Turf grid 20 x 18 ft, 360 sq ft: travertine stepping pads with Meraki Frenzy turf strips between, $10,820. Includes prep, ABC base and leveling.',
+  garden:'40 LF travertine border on mortar with a hand-troweled edge ($950), plus 12 low-maintenance 5 gal plants with soil prep and irrigation connections ($1,350).',
+  irr:'100 ft of poly lines, trenched, with distribution to the planting areas.',
+  elec:'140 ft from the panel: trenching, conduit and wire to the termination points, plus a J box on the side wall for a future pergola tap-in.',
+  light:'12 bullet and 5 recessed low-voltage lights with transformer and wire, installed and connected. One lump sum.'}};
+const ROWCAT={'Demo / prep / weeds':'demo','Pea / decorative gravel':'gravel','Base / grading':'base','Travertine / turf':'stone','Garden + border':'garden','Irrigation':'irr','Electrical prep':'elec','Lighting':'light'};
+(function(){
+  const tb=document.querySelector('#compare table tbody');
+  tb.querySelectorAll('tr').forEach(tr=>{const c=ROWCAT[tr.querySelector('th').textContent.trim()];if(!c)return;
+    tr.querySelectorAll('td').forEach((td,i)=>{const k='TOD'[i];if(TIPS[k][c]){td.dataset.tip=k+':'+c;td.tabIndex=0}})});
+  const tip=document.createElement('div');tip.id='tip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip);
+  let cur=null;
+  const key=el=>el.dataset.tip||el.dataset.cat;
+  const hide=()=>{tip.hidden=true;cur=null};
+  function show(el){
+    const [k,c]=(key(el)||'').split(':'),txt=k&&TIPS[k]&&TIPS[k][c];if(!txt){hide();return}
+    cur=el;tip.innerHTML='<b>'+VN[k]+': '+CATN[c]+'</b>'+txt;tip.hidden=false;
+    const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+    let x=Math.min(Math.max(8,r.right-w),innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);
+    tip.style.left=x+'px';tip.style.top=y+'px';
+  }
+  const tgt=e=>e.target.closest&&e.target.closest('[data-tip],td[data-cat]');
+  document.addEventListener('mouseover',e=>{const el=tgt(e);if(el)show(el);else if(cur)hide()});
+  document.addEventListener('focusin',e=>{const el=tgt(e);if(el)show(el);else hide()});
+  document.addEventListener('focusout',hide);
+  document.addEventListener('click',e=>{const el=tgt(e);if(el&&cur!==el)show(el);else hide()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+  addEventListener('scroll',hide,true);
+})();
+refresh();qRender();
+</script>
+</body>
+</html>
